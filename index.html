@@ -55,6 +55,21 @@ function viewerMain(D) {
     l.bindTooltip(r.name, { sticky: true, className: 'rn' });
   });
   (D.shapes || []).forEach(function (s) { makeShape(s).addTo(map); });
+
+  var saved = [];
+  try { saved = JSON.parse(localStorage.getItem("odesa-map-labels") || "[]"); } catch (e) { saved = []; }
+  var userMarkers = L.layerGroup().addTo(map);
+  function putMarker(item) {
+    if (!item || !Array.isArray(item.ll) || typeof item.name !== "string") return;
+    var marker = L.marker(item.ll).addTo(userMarkers);
+    marker.bindTooltip(esc(item.name), { permanent: true, direction: "top", className: "lbl" });
+  }
+  // Hide previously saved Chornomorsk markers, without changing other markers.
+  saved = Array.isArray(saved) ? saved.filter(function (item) {
+    return !item || typeof item.name !== "string" || !/(?:ч[ое]рномор(?:ськ|ск)|чернорск|chornomorsk|chernomorsk|chornomors(?:ʹ|’)k)/i.test(item.name);
+  }) : [];
+  saved.forEach(putMarker);
+
   addLegend(map, D.raions || [], D.cityRaions || []);
 }
 viewerMain(D);
